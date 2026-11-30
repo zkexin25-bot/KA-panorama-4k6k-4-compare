@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101418">
+<title>精模渲染配对展示</title>
+<style>
+:root{color-scheme:dark;--bg:#101418;--surface:#1a2026;--surface2:#20282f;--line:#323b43;--text:#edf1f5;--muted:#a5afb9;--accent:#99cdf9;--good:#9be2c2;--warn:#f1c778;font:14px "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box;letter-spacing:0}body{margin:0;background:var(--bg);color:var(--text);overflow:auto}button,input,select{font:inherit}button{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}button:hover{background:#283139;border-color:#63707b}button:disabled{opacity:.35;pointer-events:none}button.active{background:#e9eff4;color:#16222b;border-color:#e9eff4}.icon{width:34px;padding:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+#app{min-height:100dvh;display:flex;flex-direction:column}.header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:#101418f2;backdrop-filter:blur(12px)}.brand,.nav,.actions,.toolbar,.field,.segmented,.zoom{display:flex;align-items:center;gap:8px}.brand h1{font-size:18px;margin:0}.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border:1px solid var(--accent);border-radius:50%;color:var(--accent);font-size:10px;font-weight:700}.session{color:var(--muted);font-size:12px;border-left:1px solid var(--line);padding-left:12px}.nav a{color:var(--muted);text-decoration:none;padding:7px 9px;border-radius:6px;font-size:12px}.nav a:hover,.nav a.active{background:var(--surface);color:var(--text)}
+.toolbar{padding:12px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#141a1f}.field label{color:var(--muted);font-size:12px}.field select{height:34px;min-width:150px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}.field.group select{min-width:115px}.segmented{border:1px solid var(--line);border-radius:7px;padding:3px;margin-left:auto}.segmented button{height:28px;border:0;background:transparent;font-size:12px;padding:0 9px}.status{width:100%;color:var(--muted);font-size:12px}.status strong{color:var(--text)}.notice{color:var(--warn)}
+.workspace{padding:14px 20px 28px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.section-head h2{font-size:14px;margin:0}.section-head span{color:var(--muted);font-size:12px}.reference{margin-bottom:14px}.reference-card{display:grid;grid-template-columns:minmax(230px,420px) 1fr;gap:12px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}.reference-copy{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:5px 8px}.reference-copy h3{font-size:15px;margin:0}.reference-copy p{color:var(--muted);font-size:12px;margin:0}.visual{position:relative;min-height:210px;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:#080c0f;touch-action:none;cursor:grab}.visual.dragging{cursor:grabbing}.visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;transform-origin:center;transition:transform .12s ease}.visual.empty{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}.model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.model-card{border:1px solid var(--line);border-radius:7px;background:var(--surface);overflow:hidden;min-width:0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line)}.card-head strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card-head span{color:var(--muted);font-size:11px}.model-card .visual{border:0;border-radius:0;min-height:330px}
+.overview{overflow:auto;border:1px solid var(--line);border-radius:7px;background:var(--surface)}.matrix{width:100%;min-width:780px;border-collapse:collapse;table-layout:fixed}.matrix th,.matrix td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px}.matrix th{height:34px;color:var(--muted);font-size:11px;font-weight:500;background:#171d22}.matrix th:first-child{width:110px;text-align:left}.matrix td:first-child{color:var(--text);font-size:12px}.matrix button{width:100%;height:auto;padding:0;border:0;background:transparent;border-radius:4px;overflow:hidden}.matrix button:hover{outline:1px solid var(--accent)}.matrix img{display:block;width:100%;height:128px;object-fit:contain;background:#080c0f}.matrix .missing{height:128px;display:grid;place-items:center;background:#080c0f;color:#67747f;font-size:11px}
+.template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.template-card .visual{min-height:280px}.template-card .card-head{background:var(--surface)}.tools{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.tools input[type=range]{width:170px}.tools output{width:48px;color:var(--text)}.error{color:#f0a4a4;padding:30px;border:1px solid #6c3d42;border-radius:7px;background:#24191b}
+@media(max-width:900px){.header{align-items:flex-start;flex-direction:column}.nav{flex-wrap:wrap}.segmented{margin-left:0}.reference-card{grid-template-columns:1fr}.model-grid,.template-grid{grid-template-columns:1fr}.model-card .visual{min-height:260px}.workspace{padding:12px}.toolbar{padding:10px 12px}}
+.compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}.compare-side{min-width:0;background:var(--surface)}.compare-label{padding:6px 8px;color:var(--muted);font-size:11px;background:#171d22}.compare-pair .visual{border:0;border-radius:0;min-height:280px}.matrix{min-width:900px}.matrix th:nth-child(2){width:125px}.matrix .reference-cell img{border:1px solid #52606a}@media(max-width:520px){.compare-pair{grid-template-columns:1fr}.compare-pair .visual{min-height:220px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="header">
+    <div class="brand">
+      <span class="brand-mark">4M</span>
+      <h1>精模渲染配对展示</h1>
+      <span class="session">50 组原图 · 7 个氛围模板 · 4 个模型</span>
+    </div>
+    <nav class="nav">
+      <a class="active" href="paired-render-compare.html">精模配对</a>
+      <a href="normal-compare-10.html">普通图 10 图</a>
+      <a href="normal-compare.html">普通图 2/3/4 图</a>
+      <a href="panorama-compare-4.html">全景图</a>
+    </nav>
+  </header>
+  <section class="toolbar">
+    <div class="field group"><label for="group">原图组</label><select id="group"></select></div>
+    <button class="icon" id="prev" type="button" aria-label="上一组">‹</button>
+    <button class="icon" id="next" type="button" aria-label="下一组">›</button>
+    <div class="field"><label for="template">氛围模板</label><select id="template"></select></div>
+    <div class="field"><label for="model">横向模型</label><select id="model"></select></div>
+    <div class="segmented" aria-label="展示方式">
+      <button class="active" data-mode="detail" type="button">4 模型对比</button>
+      <button data-mode="overview" type="button">7×4 总览</button>
+      <button data-mode="model" type="button">单模型横向</button>
+    </div>
+    <div class="status" id="status">正在读取本地文件夹...</div>
+  </section>
+  <main class="workspace">
+    <section id="content"></section>
+    <div class="tools">
+      <span>同步缩放</span>
+      <button class="icon" id="zoomOut" type="button" aria-label="缩小">−</button>
+      <input id="zoom" type="range" min="50" max="300" value="100" step="10" aria-label="缩放比例">
+      <button class="icon" id="zoomIn" type="button" aria-label="放大">＋</button>
+      <output id="zoomValue">100%</output>
+      <button id="reset" type="button">重置视角</button>
+      <span>拖动任意图片可同步查看细节</span>
+    </div>
+  </main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const state={group:0,template:0,model:0,mode:'detail',zoom:1,panX:0,panY:0};
+let data=null;
+const imageNodes=[];
+
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function currentGroup(){return data.originals[state.group];}
+function currentTemplate(){return data.templates[state.template];}
+function currentModel(){return data.models[state.model];}
+function srcFor(item){return item?.src||'';}
+function resetView(){state.zoom=1;state.panX=0;state.panY=0;$('#zoom').value=100;updateZoom();}
+function updateZoom(){const percent=Math.round(state.zoom*100);$('#zoomValue').value=percent+'%';$('#zoomValue').textContent=percent+'%';imageNodes.forEach(node=>{node.style.transform=`translate(${state.panX}px,${state.panY}px) scale(${state.zoom})`;});}
+function emptyVisual(text='暂无结果'){return `<div class="visual empty">${esc(text)}</div>`;}
+function visual(item,alt){if(!item)return emptyVisual('缺少对应结果');return `<div class="visual"><img class="sync-image" src="${esc(srcFor(item))}" alt="${esc(alt)}" draggable="false"></div>`;}
+function modelItem(template,model,id){return template?.results?.[model]?.[id]||null;}
+function compareCard(original,result,title,subtitle){return `<article class="model-card"><div class="card-head"><strong>${esc(title)}</strong><span>${esc(subtitle)}</span></div><div class="compare-pair"><div class="compare-side"><div class="compare-label">原图</div>${visual(original,'原图')}</div><div class="compare-side"><div class="compare-label">${esc(title)}</div>${visual(result,title)}</div></div></article>`;}
+
+function renderDetail(){
+  const group=currentGroup(), template=currentTemplate(), original=group;
+  const cards=data.models.map(model=>compareCard(original,modelItem(template,model,group.id),model,template.name)).join('');
+  $('#content').innerHTML=`<section><div class="section-head"><h2>${esc(group.name)} · ${esc(template.name)}</h2><span>${template.missing?`该模板有 ${template.missing} 个文件缺失，已按编号留空。`:''}</span></div><div class="model-grid">${cards}</div></section>`;
+}
+
+function renderOverview(){
+  const group=currentGroup();
+  const rows=data.templates.map((template,index)=>`<tr><td>${esc(template.name)}${template.prompt?`<br><span style="color:var(--muted);font-size:10px">${esc(template.prompt)}</span>`:''}</td><td class="reference-cell">${visual(group,'原图')}</td>${data.models.map(model=>{const item=modelItem(template,model,group.id);return `<td><button type="button" data-template-index="${index}" title="打开 ${esc(template.name)} · ${esc(model)}">${item?`<img src="${esc(item.src)}" alt="${esc(template.name)} ${esc(model)}">`:'<div class="missing">缺少结果</div>'}</button></td>`;}).join('')}</tr>`).join('');
+  $('#content').innerHTML=`<section><div class="section-head"><h2>${esc(group.name)} · 7×4 模板总览</h2><span>左侧固定原图，点击任意结果进入该模板的 4 模型对比</span></div><div class="overview"><table class="matrix"><thead><tr><th>氛围模板</th><th>原图</th>${data.models.map(model=>`<th>${esc(model)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  document.querySelectorAll('[data-template-index]').forEach(button=>button.addEventListener('click',()=>{state.template=Number(button.dataset.templateIndex);state.mode='detail';syncControls();render();}));
+}
+
+function renderModel(){
+  const group=currentGroup(), model=currentModel();
+  const cards=data.templates.map(template=>compareCard(group,modelItem(template,model,group.id),template.name,model)).join('');
+  $('#content').innerHTML=`<section><div class="section-head"><h2>${esc(group.name)} · ${esc(model)} 横向查看</h2><span>从 7 个氛围模板横向比较同一模型</span></div><div class="template-grid">${cards}</div></section>`;
+}
+
+function syncControls(){
+  $('#group').value=String(state.group);$('#template').value=String(state.template);$('#model').value=String(state.model);
+  document.querySelectorAll('[data-mode]').forEach(button=>button.classList.toggle('active',button.dataset.mode===state.mode));
+}
+function render(){imageNodes.length=0;resetView();syncControls();if(state.mode==='overview')renderOverview();else if(state.mode==='model')renderModel();else renderDetail();document.querySelectorAll('.sync-image').forEach(node=>imageNodes.push(node));updateZoom();}
+
+function wireDrag(){
+  let drag=null;
+  document.addEventListener('pointerdown',event=>{const visual=event.target.closest('.visual');if(!visual)return;drag={x:event.clientX,y:event.clientY,panX:state.panX,panY:state.panY};visual.classList.add('dragging');visual.setPointerCapture?.(event.pointerId);});
+  document.addEventListener('pointermove',event=>{if(!drag)return;state.panX=drag.panX+event.clientX-drag.x;state.panY=drag.panY+event.clientY-drag.y;updateZoom();});
+  document.addEventListener('pointerup',event=>{if(!drag)return;document.querySelectorAll('.visual.dragging').forEach(node=>node.classList.remove('dragging'));drag=null;});
+}
+
+function bind(){
+  $('#group').addEventListener('change',event=>{state.group=Number(event.target.value);render();});
+  $('#template').addEventListener('change',event=>{state.template=Number(event.target.value);render();});
+  $('#model').addEventListener('change',event=>{state.model=Number(event.target.value);render();});
+  $('#prev').addEventListener('click',()=>{state.group=Math.max(0,state.group-1);render();});
+  $('#next').addEventListener('click',()=>{state.group=Math.min(data.originals.length-1,state.group+1);render();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{state.mode=button.dataset.mode;render();}));
+  $('#zoom').addEventListener('input',event=>{state.zoom=Number(event.target.value)/100;updateZoom();});
+  $('#zoomOut').addEventListener('click',()=>{state.zoom=Math.max(.5,state.zoom-.1);$('#zoom').value=Math.round(state.zoom*100);updateZoom();});
+  $('#zoomIn').addEventListener('click',()=>{state.zoom=Math.min(3,state.zoom+.1);$('#zoom').value=Math.round(state.zoom*100);updateZoom();});
+  $('#reset').addEventListener('click',resetView);
+  wireDrag();
+}
+
+async function init(){
+  try{
+    const response=await fetch('paired-manifest.json');if(!response.ok)throw new Error('manifest '+response.status);data=await response.json();
+    data.templates.sort((a,b)=>(a.name==='默认'?-1:0)-(b.name==='默认'?-1:0));
+    data.originals.forEach((item,index)=>$('#group').insertAdjacentHTML('beforeend',`<option value="${index}">${esc(item.name)}</option>`));
+    data.templates.forEach((item,index)=>$('#template').insertAdjacentHTML('beforeend',`<option value="${index}">${esc(item.name)}</option>`));
+    data.models.forEach((item,index)=>$('#model').insertAdjacentHTML('beforeend',`<option value="${index}">${esc(item)}</option>`));
+    $('#status').innerHTML=`<strong>已读取 ${data.originals.length} 组原图</strong> · ${data.templates.length} 个氛围模板 · ${data.models.length} 个模型 · 默认优先显示“默认”模板`;
+    $('#prev').disabled=true;$('#next').disabled=data.originals.length<2;bind();render();
+  }catch(error){$('#status').textContent='读取文件夹失败';$('#content').innerHTML=`<div class="error">无法读取本地配对数据：${esc(error.message)}<br>请确认本地预览服务正在运行。</div>`;}
+}
+init();
+</script>
+</body>
+</html>
